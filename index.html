@@ -1,1 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Judicial AI Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & ROOT ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f0e0b;
+  --ink-mid:#2c2a24;
+  --ink-soft:#5c5850;
+  --ink-faint:#8c8880;
+  --paper:#f7f4ee;
+  --paper-mid:#ede9e0;
+  --paper-dark:#e0dbd0;
+  --gold:#9a7a2e;
+  --gold-light:#c4a44e;
+  --gold-rule:#b8953c;
+  --white:#ffffff;
+  --red-verdict:#6b1a1a;
+  --red-bg:#f5eaea;
+  --amber-verdict:#6b4a0a;
+  --amber-bg:#f5f0e6;
+  --green-verdict:#1a4a2e;
+  --green-bg:#eaf0e8;
+  --blue-verdict:#1a2e4a;
+  --blue-bg:#eaeef5;
+  --col-max:1120px;
+  --col-text:680px;
+}
 
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{
+  font-family:'Spectral',Georgia,serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.7;
+  min-height:100vh;
+}
+
+/* ── MASTHEAD ── */
+.masthead{
+  border-bottom:3px solid var(--ink);
+  padding:0;
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:var(--paper);
+}
+.masthead-top{
+  max-width:var(--col-max);
+  margin:0 auto;
+  padding:1.5rem 2.5rem 0;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:start;
+  gap:1rem;
+}
+.masthead-left{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding-bottom:0.75rem;
+}
+.masthead-dateline{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  font-weight:300;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin-bottom:4px;
+}
+.masthead-count{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  font-weight:300;
+  letter-spacing:0.08em;
+  color:var(--ink-faint);
+}
+.masthead-count strong{
+  color:var(--gold);
+  font-weight:400;
+}
+.masthead-center{
+  text-align:center;
+  padding-bottom:0.5rem;
+}
+.masthead-title{
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(2rem,5vw,3.25rem);
+  font-weight:700;
+  letter-spacing:-0.02em;
+  line-height:1;
+  color:var(--ink);
+  margin-bottom:0.5rem;
+}
+.masthead-subtitle{
+  font-family:'Spectral',serif;
+  font-size:11px;
+  font-weight:300;
+  font-style:italic;
+  color:var(--ink-soft);
+  letter-spacing:0.04em;
+  line-height:1.5;
+}
+.masthead-subtitle strong{
+  font-style:normal;
+  font-weight:500;
+  color:var(--ink-mid);
+}
+.masthead-right{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  justify-content:flex-end;
+  padding-bottom:0.75rem;
+  gap:8px;
+}
+.btn-submit{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  font-weight:400;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--paper);
+  background:var(--ink);
+  border:1px solid var(--ink);
+  padding:7px 16px;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-block;
+  transition:background 0.15s,color 0.15s;
+}
+.btn-submit:hover{background:var(--gold);border-color:var(--gold)}
+.masthead-updated{
+  font-family:'DM Mono',monospace;
+  font-size:9.5px;
+  color:var(--ink-faint);
+  letter-spacing:0.06em;
+  text-align:right;
+}
+
+.gold-rule{
+  height:1px;
+  background:var(--gold-rule);
+  max-width:var(--col-max);
+  margin:0 auto;
+}
+.masthead-nav{
+  max-width:var(--col-max);
+  margin:0 auto;
+  padding:0.4rem 2.5rem;
+  display:flex;
+  align-items:center;
+  gap:2rem;
+  border-top:1px solid var(--paper-dark);
+}
+.nav-item{
+  font-family:'DM Mono',monospace;
+  font-size:9.5px;
+  font-weight:300;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  cursor:pointer;
+  text-decoration:none;
+  transition:color 0.15s;
+  border:none;
+  background:none;
+  padding:0;
+}
+.nav-item:hover,.nav-item.active{color:var(--ink)}
+.nav-separator{width:3px;height:3px;border-radius:50%;background:var(--paper-dark);flex-shrink:0}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:1rem}
+.filter-select{
+  font-family:'DM Mono',monospace;
+  font-size:9.5px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  background:none;
+  border:none;
+  cursor:pointer;
+  outline:none;
+  appearance:none;
+  padding-right:12px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238c8880'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 0 center;
+}
+
+/* ── LAYOUT ── */
+.page{max-width:var(--col-max);margin:0 auto;padding:3rem 2.5rem 0}
+
+/* ── SECTION HEADER ── */
+.section-header{
+  display:flex;
+  align-items:baseline;
+  gap:1rem;
+  margin-bottom:2rem;
+  padding-bottom:0.75rem;
+  border-bottom:1px solid var(--ink);
+}
+.section-title{
+  font-family:'Playfair Display',serif;
+  font-size:11px;
+  font-weight:400;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+.section-meta{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  color:var(--ink-faint);
+  letter-spacing:0.06em;
+  margin-left:auto;
+}
+
+/* ── ENTRY CARDS ── */
+.entries{display:flex;flex-direction:column}
+
+.entry{
+  border-bottom:1px solid var(--paper-dark);
+  padding:0;
+  animation:fadeUp 0.4s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.entry:nth-child(1){animation-delay:0.05s}
+.entry:nth-child(2){animation-delay:0.1s}
+.entry:nth-child(3){animation-delay:0.15s}
+.entry:nth-child(4){animation-delay:0.2s}
+.entry:nth-child(5){animation-delay:0.25s}
+.entry:nth-child(6){animation-delay:0.3s}
+.entry:nth-child(7){animation-delay:0.35s}
+.entry:nth-child(8){animation-delay:0.4s}
+.entry:nth-child(9){animation-delay:0.45s}
+.entry:nth-child(10){animation-delay:0.5s}
+
+.entry-summary{
+  display:grid;
+  grid-template-columns:2.5rem 1fr auto;
+  gap:0 1.5rem;
+  padding:1.5rem 0;
+  cursor:pointer;
+  align-items:start;
+}
+.entry-summary:hover .entry-name{text-decoration:underline;text-decoration-color:var(--gold-rule)}
+
+.entry-index{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  font-weight:300;
+  color:var(--ink-faint);
+  letter-spacing:0.06em;
+  padding-top:5px;
+  text-align:right;
+}
+.entry-body{}
+.entry-top{
+  display:flex;
+  align-items:baseline;
+  gap:0.75rem;
+  flex-wrap:wrap;
+  margin-bottom:0.2rem;
+}
+.entry-name{
+  font-family:'Playfair Display',serif;
+  font-size:1.2rem;
+  font-weight:500;
+  color:var(--ink);
+  line-height:1.25;
+  letter-spacing:-0.01em;
+}
+.entry-developer{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  font-weight:300;
+  color:var(--ink-faint);
+  letter-spacing:0.06em;
+  white-space:nowrap;
+}
+.entry-category{
+  font-family:'DM Mono',monospace;
+  font-size:9.5px;
+  font-weight:300;
+  color:var(--ink-soft);
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  margin-bottom:0.5rem;
+}
+.entry-verdict{
+  font-family:'Spectral',serif;
+  font-size:0.925rem;
+  font-weight:300;
+  font-style:italic;
+  color:var(--ink-mid);
+  line-height:1.55;
+}
+.entry-verdict strong{
+  font-style:normal;
+  font-weight:500;
+}
+
+.entry-right{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:8px;
+  padding-top:4px;
+  min-width:140px;
+}
+.rec-label{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  font-weight:400;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  padding:4px 10px;
+  border:1px solid currentColor;
+}
+.rec-approve{color:var(--green-verdict);background:var(--green-bg)}
+.rec-assess{color:var(--amber-verdict);background:var(--amber-bg)}
+.rec-restrict{color:var(--amber-verdict);background:var(--amber-bg)}
+.rec-prohibit{color:var(--red-verdict);background:var(--red-bg)}
+
+.risk-tag{
+  font-family:'DM Mono',monospace;
+  font-size:8.5px;
+  font-weight:300;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+}
+.source-tag{
+  font-family:'DM Mono',monospace;
+  font-size:8.5px;
+  font-weight:300;
+  letter-spacing:0.08em;
+  color:var(--ink-faint);
+  font-style:italic;
+}
+
+/* ── EXPANDED DETAIL ── */
+.entry-detail{
+  display:none;
+  padding:0 0 2rem 4rem;
+  border-top:1px solid var(--paper-mid);
+  margin-top:-1px;
+}
+.entry-detail.open{display:block}
+
+.detail-cols{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:2rem;
+  margin-top:1.5rem;
+}
+.detail-full{
+  grid-column:1/-1;
+}
+.detail-block{margin-bottom:1.5rem}
+.detail-label{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  font-weight:400;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  margin-bottom:0.5rem;
+  display:block;
+}
+.detail-value{
+  font-family:'Spectral',serif;
+  font-size:0.9rem;
+  font-weight:300;
+  color:var(--ink-mid);
+  line-height:1.65;
+}
+
+/* PRINCIPLE SCORES */
+.principle-scores{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:0.25rem;
+}
+.p-row{
+  display:grid;
+  grid-template-columns:1.5rem 11rem 1fr 2.5rem;
+  align-items:center;
+  gap:10px;
+}
+.p-num{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  color:var(--ink-faint);
+  text-align:right;
+}
+.p-name{
+  font-family:'Spectral',serif;
+  font-size:0.8rem;
+  font-weight:300;
+  color:var(--ink-soft);
+}
+.p-track{
+  height:2px;
+  background:var(--paper-dark);
+  position:relative;
+}
+.p-fill{
+  height:100%;
+  position:absolute;
+  left:0;top:0;
+}
+.p-val{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  color:var(--ink-soft);
+  text-align:right;
+}
+
+/* PROVISIONS */
+.provision-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:0.25rem;
+}
+.provision-tag{
+  font-family:'Spectral',serif;
+  font-size:0.8rem;
+  font-style:italic;
+  font-weight:300;
+  color:var(--blue-verdict);
+  background:var(--blue-bg);
+  padding:2px 8px;
+  border-left:2px solid var(--blue-verdict);
+}
+
+/* GAPS */
+.gap-list{list-style:none;margin-top:0.25rem}
+.gap-list li{
+  font-family:'Spectral',serif;
+  font-size:0.875rem;
+  font-weight:300;
+  color:var(--ink-mid);
+  padding:4px 0 4px 1.25rem;
+  position:relative;
+  line-height:1.5;
+  border-bottom:1px solid var(--paper-mid);
+}
+.gap-list li:last-child{border-bottom:none}
+.gap-list li::before{
+  content:'—';
+  position:absolute;
+  left:0;
+  color:var(--gold-rule);
+  font-weight:300;
+}
+
+/* REVIEWED BADGE */
+.reviewed-line{
+  display:flex;
+  align-items:center;
+  gap:0.75rem;
+  margin-top:1.5rem;
+  padding-top:1rem;
+  border-top:1px solid var(--paper-mid);
+}
+.reviewed-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--gold-rule);flex-shrink:0;
+}
+.reviewed-text{
+  font-family:'DM Mono',monospace;
+  font-size:9.5px;
+  font-weight:300;
+  letter-spacing:0.08em;
+  color:var(--ink-faint);
+}
+.source-provenance{
+  margin-left:auto;
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  color:var(--ink-faint);
+  letter-spacing:0.06em;
+  font-style:italic;
+}
+
+/* EXPAND TOGGLE */
+.expand-chevron{
+  display:inline-block;
+  width:14px;height:14px;
+  margin-left:auto;
+  opacity:0.35;
+  transition:transform 0.2s,opacity 0.15s;
+  flex-shrink:0;
+  margin-top:6px;
+}
+.entry-summary:hover .expand-chevron{opacity:0.7}
+.entry-detail.open + .entry-summary .expand-chevron,
+.expand-chevron.open{transform:rotate(180deg);opacity:0.7}
+
+/* ── ARCHIVE TEASER ── */
+.archive-band{
+  margin:3rem 0 0;
+  padding:2rem 2.5rem;
+  background:var(--ink);
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:2rem;
+}
+.archive-left{}
+.archive-eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  font-weight:300;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--gold-light);
+  margin-bottom:0.5rem;
+}
+.archive-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.35rem;
+  font-weight:500;
+  color:var(--paper);
+  line-height:1.3;
+  margin-bottom:0.4rem;
+}
+.archive-desc{
+  font-family:'Spectral',serif;
+  font-size:0.875rem;
+  font-weight:300;
+  color:rgba(247,244,238,0.55);
+  line-height:1.6;
+  font-style:italic;
+}
+.btn-archive{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  font-weight:400;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--ink);
+  background:var(--gold-light);
+  border:none;
+  padding:10px 24px;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background 0.15s;
+  text-decoration:none;
+  display:inline-block;
+}
+.btn-archive:hover{background:var(--paper)}
+
+/* ── SUBMISSION BAND ── */
+.submission-band{
+  margin:0;
+  padding:1.75rem 2.5rem;
+  background:var(--paper-mid);
+  border-top:1px solid var(--paper-dark);
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:2rem;
+}
+.sub-left{}
+.sub-eyebrow{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  font-weight:300;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin-bottom:0.35rem;
+}
+.sub-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;
+  font-weight:500;
+  color:var(--ink);
+  margin-bottom:0.3rem;
+}
+.sub-desc{
+  font-family:'Spectral',serif;
+  font-size:0.875rem;
+  font-weight:300;
+  font-style:italic;
+  color:var(--ink-soft);
+  line-height:1.55;
+}
+/* ── SUBMISSION FORM ── */
+.sub-form-wrap{
+  max-width:var(--col-max);
+  margin:0 auto;
+  padding:3rem 2.5rem;
+}
+.sub-form-header{
+  display:flex;
+  align-items:baseline;
+  gap:1rem;
+  margin-bottom:2rem;
+  padding-bottom:0.75rem;
+  border-bottom:1px solid var(--ink);
+}
+.sub-form-title{
+  font-family:'Playfair Display',serif;
+  font-size:11px;
+  font-weight:400;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+.sub-form-note{
+  font-family:'Spectral',serif;
+  font-size:0.8rem;
+  font-weight:300;
+  font-style:italic;
+  color:var(--ink-faint);
+  margin-left:auto;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.5rem 2.5rem;
+}
+.form-field{display:flex;flex-direction:column;gap:6px}
+.form-field.full{grid-column:1/-1}
+.form-field label{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  font-weight:400;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+}
+.form-field label .req{color:var(--gold-rule)}
+.form-field input,
+.form-field select,
+.form-field textarea{
+  font-family:'Spectral',serif;
+  font-size:0.9rem;
+  font-weight:300;
+  color:var(--ink);
+  background:var(--paper-mid);
+  border:none;
+  border-bottom:1px solid var(--paper-dark);
+  padding:8px 0;
+  outline:none;
+  transition:border-color 0.15s;
+  appearance:none;
+  border-radius:0;
+  width:100%;
+}
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus{
+  border-bottom-color:var(--gold-rule);
+  background:var(--paper);
+}
+.form-field select{
+  cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238c8880'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 4px center;
+  padding-right:20px;
+}
+.form-field textarea{resize:vertical;min-height:80px;line-height:1.6}
+.form-field input::placeholder,
+.form-field textarea::placeholder{color:var(--ink-faint);font-style:italic}
+
+/* Principle checkboxes */
+.principles-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  margin-top:2px;
+}
+.p-check-item{
+  display:flex;
+  align-items:flex-start;
+  gap:7px;
+  cursor:pointer;
+}
+.p-check-item input[type=checkbox]{
+  margin-top:3px;
+  accent-color:var(--ink);
+  flex-shrink:0;
+  width:auto;
+  border-bottom:none;
+  background:none;
+  padding:0;
+}
+.p-check-item input[type=checkbox]:focus{border-bottom:none}
+.p-check-label{
+  font-family:'Spectral',serif;
+  font-size:0.8rem;
+  font-weight:300;
+  color:var(--ink-soft);
+  line-height:1.4;
+}
+.p-check-num{
+  font-family:'DM Mono',monospace;
+  font-size:8.5px;
+  color:var(--ink-faint);
+  display:block;
+  letter-spacing:0.06em;
+}
+
+/* Divider between tech fields and submitter fields */
+.form-divider{
+  grid-column:1/-1;
+  border:none;
+  border-top:1px solid var(--paper-dark);
+  margin:0.5rem 0;
+}
+.form-divider-label{
+  grid-column:1/-1;
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  font-weight:400;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  margin-top:0.5rem;
+}
+
+/* Submit row */
+.form-submit-row{
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  gap:1.5rem;
+  margin-top:0.5rem;
+  padding-top:1.5rem;
+  border-top:1px solid var(--paper-dark);
+}
+.btn-form-submit{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  font-weight:400;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--paper);
+  background:var(--ink);
+  border:none;
+  padding:11px 28px;
+  cursor:pointer;
+  transition:background 0.15s;
+}
+.btn-form-submit:hover{background:var(--gold)}
+.btn-form-submit:disabled{opacity:0.4;cursor:not-allowed}
+.form-submit-note{
+  font-family:'Spectral',serif;
+  font-size:0.8rem;
+  font-weight:300;
+  font-style:italic;
+  color:var(--ink-faint);
+  line-height:1.55;
+  flex:1;
+}
+.form-status{
+  font-family:'DM Mono',monospace;
+  font-size:10px;
+  letter-spacing:0.06em;
+  color:var(--green-verdict);
+  display:none;
+}
+.form-status.error{color:var(--red-verdict)}
+.form-status.visible{display:block}
+
+@media(max-width:768px){
+  .form-grid{grid-template-columns:1fr}
+  .form-field.full{grid-column:1}
+  .principles-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ── FOOTER ── */
+.footer{
+  padding:2.5rem 2.5rem;
+  border-top:3px solid var(--ink);
+  margin:0;
+}
+.footer-inner{
+  max-width:var(--col-max);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:3rem;
+  align-items:start;
+}
+.footer-brand{
+  font-family:'DM Mono',monospace;
+  font-size:11px;
+  font-weight:400;
+  letter-spacing:0.12em;
+  color:var(--ink);
+  margin-bottom:0.75rem;
+}
+.footer-desc{
+  font-family:'Spectral',serif;
+  font-size:0.875rem;
+  font-weight:300;
+  color:var(--ink-soft);
+  line-height:1.7;
+}
+.footer-right{
+  display:flex;
+  flex-direction:column;
+  gap:0.5rem;
+  align-items:flex-end;
+}
+.footer-am{
+  font-family:'Spectral',serif;
+  font-size:0.8rem;
+  font-weight:300;
+  font-style:italic;
+  color:var(--ink-soft);
+  text-align:right;
+  line-height:1.6;
+}
+.footer-independent{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  font-weight:300;
+  letter-spacing:0.08em;
+  color:var(--ink-faint);
+  text-align:right;
+  margin-top:0.5rem;
+}
+.footer-bottom{
+  max-width:var(--col-max);
+  margin:1.5rem auto 0;
+  padding-top:1rem;
+  border-top:1px solid var(--paper-dark);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.footer-copy{
+  font-family:'DM Mono',monospace;
+  font-size:9px;
+  font-weight:300;
+  letter-spacing:0.08em;
+  color:var(--ink-faint);
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .masthead-top{grid-template-columns:1fr;text-align:center}
+  .masthead-left,.masthead-right{align-items:center}
+  .masthead-right{flex-direction:row;justify-content:center;margin-top:0.5rem}
+  .entry-summary{grid-template-columns:2rem 1fr}
+  .entry-right{display:none}
+  .detail-cols{grid-template-columns:1fr}
+  .entry-detail{padding-left:2.5rem}
+  .footer-inner{grid-template-columns:1fr}
+  .footer-right{align-items:flex-start}
+  .footer-am,.footer-independent{text-align:left}
+  .archive-band,.submission-band{grid-template-columns:1fr}
+  .p-row{grid-template-columns:1.5rem 8rem 1fr 2rem}
+}
+@media print{
+  .masthead{position:static}
+  .entry-detail{display:block!important}
+  .archive-band,.submission-band,.masthead-nav,.btn-submit{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ── MASTHEAD ── -->
+<header class="masthead" role="banner">
+  <div class="masthead-top">
+    <div class="masthead-left">
+      <div class="masthead-dateline" id="masthead-date">Thursday, 9 April 2026</div>
+      <div class="masthead-count">
+        <strong id="live-count">10</strong> assessments live &nbsp;·&nbsp; <strong id="archive-count">2</strong> archived
+      </div>
+    </div>
+    <div class="masthead-center">
+      <h1 class="masthead-title">Judicial AI Tracker</h1>
+      <p class="masthead-subtitle">
+        An independent assessment of AI tools against the<br>
+        <strong>Supreme Court AI Governance Framework · A.M. No. 25-11-28-SC</strong>
+      </p>
+    </div>
+    <div class="masthead-right">
+      <a href="#submit" class="btn-submit">Submit a Technology</a>
+      <div class="masthead-updated" id="last-updated">Last assessed: April 2026</div>
+    </div>
+  </div>
+  <div class="gold-rule"></div>
+  <nav class="masthead-nav">
+    <button class="nav-item active" onclick="filterCat('all',this)">All</button>
+    <div class="nav-separator"></div>
+    <button class="nav-item" onclick="filterCat('Generative AI',this)">Generative AI</button>
+    <div class="nav-separator"></div>
+    <button class="nav-item" onclick="filterCat('Predictive AI',this)">Predictive AI</button>
+    <div class="nav-separator"></div>
+    <button class="nav-item" onclick="filterCat('Voice',this)">Voice & Transcription</button>
+    <div class="nav-separator"></div>
+    <button class="nav-item" onclick="filterCat('Document',this)">Document Processing</button>
+    <div class="nav-separator"></div>
+    <button class="nav-item" onclick="filterCat('Other',this)">Other</button>
+    <div class="nav-right">
+      <select class="filter-select" onchange="filterRisk(this.value)">
+        <option value="all">All risk levels</option>
+        <option value="Minimal Risk">Minimal risk</option>
+        <option value="High Risk">High risk</option>
+        <option value="Prohibited Use">Prohibited</option>
+      </select>
+    </div>
+  </nav>
+</header>
+
+<!-- ── MAIN ── -->
+<main class="page" role="main">
+
+  <div class="section-header">
+    <span class="section-title">Current assessments</span>
+    <span class="section-meta" id="showing-label">Showing 10 of 10</span>
+  </div>
+
+  <div class="entries" id="entries-container" role="list"></div>
+
+</main>
+
+<!-- ── ARCHIVE BAND ── -->
+<div class="archive-band" id="archive">
+  <div class="archive-left">
+    <div class="archive-eyebrow">Archive</div>
+    <div class="archive-title">Historical assessments & scoring trends</div>
+    <div class="archive-desc">Every assessment this tracker has ever published — with scoring history, how tools have improved or worsened against the Framework over time, and comparative analysis across categories.</div>
+  </div>
+  <a href="#" class="btn-archive">Enquire about access</a>
+</div>
+
+<!-- ── SUBMISSION FORM ── -->
+<section id="submit" style="background:var(--paper-mid);border-top:1px solid var(--paper-dark)">
+  <div class="sub-form-wrap">
+    <div class="sub-form-header">
+      <span class="sub-form-title">Submit a technology for assessment</span>
+      <span class="sub-form-note">All submissions are reviewed before any assessment is published</span>
+    </div>
+
+    <form id="submission-form" novalidate>
+      <div class="form-grid">
+
+        <!-- Technology fields -->
+        <div class="form-field">
+          <label>Technology name <span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="e.g. Gemini 2.5 Pro" required>
+        </div>
+        <div class="form-field">
+          <label>Developer / Company <span class="req">*</span></label>
+          <input type="text" id="f-developer" placeholder="e.g. Google DeepMind" required>
+        </div>
+        <div class="form-field">
+          <label>Category <span class="req">*</span></label>
+          <select id="f-category" required>
+            <option value="">Select…</option>
+            <option>Generative AI / Large Language Model</option>
+            <option>Predictive AI / Risk Assessment</option>
+            <option>Voice-to-Text / Transcription</option>
+            <option>Document Processing / OCR</option>
+            <option>Legal AI / Research Assistant</option>
+            <option>Facial Recognition / Biometrics</option>
+            <option>Natural Language Processing</option>
+            <option>Deepfake Detection</option>
+            <option>Cybersecurity / Threat Detection</option>
+            <option>AI Sustainability Assessment</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Reference URL</label>
+          <input type="url" id="f-url" placeholder="https://…">
+        </div>
+        <div class="form-field full">
+          <label>Description <span class="req">*</span></label>
+          <textarea id="f-description" placeholder="What does this technology do?" required></textarea>
+        </div>
+        <div class="form-field full">
+          <label>Potential judiciary use case <span class="req">*</span></label>
+          <textarea id="f-usecase" placeholder="How could this be used in Philippine courts?" style="min-height:64px" required></textarea>
+        </div>
+        <div class="form-field">
+          <label>Reason for submission</label>
+          <select id="f-reason">
+            <option value="">Select…</option>
+            <option>Recommending for assessment — seems useful</option>
+            <option>Flagging a risk — may violate the Framework</option>
+            <option>Reporting an incident — being used problematically</option>
+            <option>Noting a status change — updated, breached, or banned</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Supporting sources</label>
+          <input type="text" id="f-sources" placeholder="Research papers, news articles, audit reports…">
+        </div>
+        <div class="form-field full">
+          <label>Concerns or observations</label>
+          <textarea id="f-concerns" placeholder="Known biases, privacy issues, transparency concerns relevant to A.M. No. 25-11-28-SC…" style="min-height:64px"></textarea>
+        </div>
+        <div class="form-field full">
+          <label>Framework principles implicated</label>
+          <div class="principles-grid">
+            <label class="p-check-item"><input type="checkbox" name="p" value="1. Human Oversight & Control"><div class="p-check-label"><span class="p-check-num">Principle 1</span>Human Oversight & Control</div></label>
+            <label class="p-check-item"><input type="checkbox" name="p" value="2. Beneficence & Non-Maleficence"><div class="p-check-label"><span class="p-check-num">Principle 2</span>Beneficence & Non-Maleficence</div></label>
+            <label class="p-check-item"><input type="checkbox" name="p" value="3. Transparency"><div class="p-check-label"><span class="p-check-num">Principle 3</span>Transparency</div></label>
+            <label class="p-check-item"><input type="checkbox" name="p" value="4. Accountability"><div class="p-check-label"><span class="p-check-num">Principle 4</span>Accountability</div></label>
+            <label class="p-check-item"><input type="checkbox" name="p" value="5. Fairness & Non-Discrimination"><div class="p-check-label"><span class="p-check-num">Principle 5</span>Fairness & Non-Discrimination</div></label>
+            <label class="p-check-item"><input type="checkbox" name="p" value="6. Privacy & Data Protection"><div class="p-check-label"><span class="p-check-num">Principle 6</span>Privacy & Data Protection</div></label>
+            <label class="p-check-item"><input type="checkbox" name="p" value="7. Security, Safety & Robustness"><div class="p-check-label"><span class="p-check-num">Principle 7</span>Security, Safety & Robustness</div></label>
+            <label class="p-check-item"><input type="checkbox" name="p" value="8. Sustainability"><div class="p-check-label"><span class="p-check-num">Principle 8</span>Sustainability</div></label>
+          </div>
+        </div>
+
+        <!-- Submitter fields -->
+        <hr class="form-divider">
+        <div class="form-divider-label">About you — optional, anonymous submissions accepted</div>
+        <div class="form-field">
+          <label>Name</label>
+          <input type="text" id="f-subname" placeholder="Optional">
+        </div>
+        <div class="form-field">
+          <label>Email</label>
+          <input type="email" id="f-email" placeholder="Optional — for follow-up only">
+        </div>
+        <div class="form-field full">
+          <label>Affiliation</label>
+          <input type="text" id="f-affiliation" placeholder="e.g. UP College of Law, IBP, independent researcher…">
+        </div>
+
+        <!-- Submit -->
+        <div class="form-submit-row">
+          <button type="button" class="btn-form-submit" id="submit-btn" onclick="submitForm()">Submit for review</button>
+          <p class="form-submit-note">Submissions are reviewed by the editorial team. Assessment against A.M. No. 25-11-28-SC is conducted before any entry is published.</p>
+          <span class="form-status" id="form-status"></span>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer" role="contentinfo">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">IXIOX</div>
+      <p class="footer-desc">Judicial AI Tracker is produced by IXIOX. IXIOX is institutional infrastructure that helps corporate and cooperative boards and executive management make mission-critical commercial decisions. Independent and not affiliated with the Supreme Court of the Philippines.</p>
+    </div>
+    <div class="footer-right">
+      <p class="footer-am">
+        Assessments conducted under<br>
+        <em>Governance Framework on the Use of Human-Centered<br>
+        Augmented Intelligence in the Philippine Judiciary</em><br>
+        A.M. No. 25-11-28-SC · Adopted February 18, 2026<br>
+        Supreme Court En Banc
+      </p>
+      <div class="footer-independent">Independent publication · Not affiliated with the Supreme Court</div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 IXIOX · Judicial AI Tracker</div>
+    <div class="footer-copy">judicialaitracker.ph</div>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const PN = ['Human Oversight & Control','Beneficence & Non-Maleficence','Transparency','Accountability','Fairness & Non-Discrimination','Privacy & Data Protection','Security, Safety & Robustness','Sustainability'];
+
+const ENTRIES = [
+  {
+    name:'Whisper (OpenAI)',developer:'OpenAI',category:'Voice',
+    risk:'Minimal Risk',recommendation:'Approve for Pilot',
+    verdict:'Suitable for court transcription with human review. The Judiciary has already piloted voice-to-text for stenographic notes — this assessment formalises that use against the Framework.',
+    description:'An open-source automatic speech recognition system for transcribing court hearings and proceedings into structured text.',
+    judiciaryUseCase:'Transcription of oral arguments, stenographic note replacement, real-time hearing records, accessibility support for hearing-impaired court users.',
+    provisions:['Part I.A (Purpose)','Part II.1 (Human Oversight)','Part II.3 (Transparency)','Part III.3.A (Procurement)'],
+    principles:[85,80,75,85,70,65,72,60],
+    phases:['Pilot Deployment','Monitoring'],
+    gaps:['Accuracy for Filipino, Bisaya, and regional language speakers requires formal benchmarking before full deployment','Human stenographer review is mandatory for all transcripts under Part II.1 — automated output is not final','Audio recordings constitute personal data under the Data Privacy Act of 2012'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+  {
+    name:'Azure AI Document Intelligence',developer:'Microsoft',category:'Document',
+    risk:'Minimal Risk',recommendation:'Approve for Pilot',
+    verdict:'Appropriate for digitisation of court records, subject to data governance agreements. Privacy impact assessment required before deployment.',
+    description:'Cloud-based OCR and document analysis platform for extracting structured data from court filings, pleadings, and administrative forms.',
+    judiciaryUseCase:'Digitisation of paper court records, extraction of case metadata from filings, e-filing support, docket management automation.',
+    provisions:['Part II.6 (Privacy & Data Protection)','Part III.3.A (Procurement)','Part III.2.6 (Data Governance)','Part II.7 (Security)'],
+    principles:[80,75,70,80,70,60,75,55],
+    phases:['Procurement','Pre-Deployment Assessment','Deployment'],
+    gaps:['Data processed on Microsoft cloud — requires NPC-framework data sharing agreement before any court documents are uploaded','Confidential documents must not be processed without express Supreme Court authorisation per Part II.6','Privacy Impact Assessment required under Part III.2.6','Data residency and deletion protocols must be established in advance'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+  {
+    name:'Green Algorithms Calculator',developer:'Green Algorithms · Cambridge / KCL',category:'Other',
+    risk:'Minimal Risk',recommendation:'Approve for Pilot',
+    verdict:'Directly supports the Framework\'s sustainability mandate. Recommended as a standard pre-deployment screening tool for all AI procurements under Part II.8.',
+    description:'An open-source tool for estimating the carbon footprint and energy consumption of AI workloads, enabling compliance with the Framework\'s environmental provisions.',
+    judiciaryUseCase:'Pre-deployment sustainability assessment of AI tools; AI Committee environmental impact reporting; procurement scoring under Part II.8.',
+    provisions:['Part II.8 (Sustainability — primary)','Part III.5 (Risk Management)','Part III.3.A (Procurement Screening)'],
+    principles:[70,75,80,75,70,75,65,95],
+    phases:['Procurement Screening','Ongoing Monitoring'],
+    gaps:['Philippine energy grid data should be integrated for accurate local carbon estimates','Should be used as one component of a broader sustainability framework, not a standalone compliance instrument','Outputs should be formally documented in AI Committee procurement reports'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+  {
+    name:'GPT-4o',developer:'OpenAI',category:'Generative AI',
+    risk:'High Risk',recommendation:'Needs Assessment',
+    verdict:'Capable but unverified for judicial use. Training data is not localised to Philippine law. Explainability limitations are significant under the Framework\'s transparency principle.',
+    description:'A multimodal large language model capable of generating text, analysing documents, and assisting with legal drafting, research, and case summarisation.',
+    judiciaryUseCase:'Legal research assistance, draft opinion summarisation, automated court notices, AI literacy demonstrations for court staff.',
+    provisions:['Part I.C.4-5 (LLMs)','Part II.3 (Transparency)','Part II.4 (Accountability)','Part II.5 (Fairness)','Part III.3 (AI Adoption)'],
+    principles:[70,60,50,75,55,50,60,40],
+    phases:['Procurement Assessment','Pre-Deployment Testing'],
+    gaps:['Output explainability is limited — reasoning process cannot be reconstructed as required by Part II.3','Training data not localised to Philippine law, jurisprudence, or regional languages','No data residency guarantee; confidential pleadings must not be processed under Part II.6','Mandatory human review required before any procedural use per Part II.4','Energy consumption of large-scale deployment requires sustainability assessment under Part II.8'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+  {
+    name:'Anthropic Claude (API)',developer:'Anthropic',category:'Generative AI',
+    risk:'High Risk',recommendation:'Needs Assessment',
+    verdict:'Constitutional AI design partially addresses the Framework\'s human-centered mandate, but independent verification is required. Philippine law coverage unconfirmed.',
+    description:'A safety-focused large language model with constitutional AI training, designed for document analysis, legal drafting assistance, and AI literacy training demonstrations.',
+    judiciaryUseCase:'Draft legal analysis support, plain-language rewriting of decisions for public communication, AI literacy training for the Bench and Bar.',
+    provisions:['Part II.3 (Transparency)','Part II.4 (Accountability)','Part II.1 (Human Oversight)','Part III.3.A (Procurement)'],
+    principles:[78,72,70,80,68,60,70,42],
+    phases:['Procurement Assessment','Pilot Testing'],
+    gaps:['Constitutional AI alignment with Part II.2 requires independent verification — developer claims are insufficient','No judicial output should substitute for independent legal reasoning under Part II.4','Data processing agreement and Privacy Impact Assessment required before API deployment','Philippine jurisprudence coverage requires formal benchmarking; hallucination risk in citation tasks is significant'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+  {
+    name:'Casetext CoCounsel',developer:'Thomson Reuters',category:'Generative AI',
+    risk:'Minimal Risk',recommendation:'Needs Assessment',
+    verdict:'Commercially established legal AI with strong research capabilities, but trained predominantly on U.S. jurisprudence. Philippine law coverage must be verified before judicial use.',
+    description:'An AI-powered legal research assistant trained on court decisions, statutes, and legal commentary. Assists in identifying relevant precedents and summarising case law.',
+    judiciaryUseCase:'Judicial research assistance, precedent identification, case law summarisation, draft benchbook support for the Bench.',
+    provisions:['Part II.3 (Transparency)','Part II.4 (Accountability)','Part II.1 (Human Oversight)','Part III.3.A (Procurement)'],
+    principles:[80,70,65,80,65,60,65,45],
+    phases:['Procurement Assessment','Pilot Testing'],
+    gaps:['Philippine jurisprudence coverage is unverified — tool trained primarily on U.S. federal and state law','Hallucination risk: the system may generate plausible but nonexistent citations — unacceptable in judicial filings','Must not serve as the sole or primary basis for legal conclusions under Part II.4','Requires full ethical impact assessment under Part III.3.A before procurement approval'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+  {
+    name:'IBM Watson NLP',developer:'IBM',category:'Other',
+    risk:'High Risk',recommendation:'Needs Assessment',
+    verdict:'Enterprise-grade NLP with relevant docket and routing applications, but bias risk in legal text corpora requires formal audit before deployment in case classification.',
+    description:'An enterprise natural language processing platform for text classification, entity extraction, sentiment analysis, and document routing in large-scale document management systems.',
+    judiciaryUseCase:'Automated case routing, docket classification, legal document entity extraction, case load analytics for the Office of the Court Administrator.',
+    provisions:['Part II.1 (Human Oversight)','Part II.5 (Fairness)','Part II.3 (Transparency)','Part III.5 (Risk Management)','Part II.6 (Privacy)'],
+    principles:[75,65,55,70,60,65,70,50],
+    phases:['Procurement Assessment','Risk Assessment','Pre-Deployment Testing'],
+    gaps:['Classification decisions must remain human-reviewable and overridable at all stages per Part II.1','Training data bias assessment required — legal text corpora may embed historical inequities that affect case routing','Algorithmic audit required under Part III.5 before any deployment in judicial operations','Outputs must not automate case routing without judicial officer review and approval'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+  {
+    name:'Otter.ai / Fireflies.ai',developer:'Otter.ai · Fireflies.ai',category:'Voice',
+    risk:'Minimal Risk',recommendation:'Restricted Use',
+    verdict:'Acceptable for non-adjudicatory administrative use only. Must not be used in hearings, proceedings, or any matter on record. Disclosure to all participants is mandatory.',
+    description:'AI-powered meeting transcription tools designed for administrative meetings and coordination sessions. Not designed or validated for court proceeding transcription.',
+    judiciaryUseCase:'Administrative committee meetings, training session documentation, internal coordination — strictly excluded from any hearing or proceeding on record.',
+    provisions:['Part II.6 (Privacy)','Part II.3 (Transparency)','Part III.3.A (Procurement)','Part I.B (Scope)'],
+    principles:[75,65,70,70,65,55,60,55],
+    phases:['Restricted Deployment','Monitoring'],
+    gaps:['Must be restricted to non-confidential, non-adjudicatory contexts without exception','Data is stored on third-party servers — NPC-compliant data sharing agreement required before any use','Disclosure to all meeting participants is required under Part II.3 before the tool is activated','Must not be used for any hearing, conference, or matter on record under any circumstances'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+  {
+    name:'Veritone Narra',developer:'Veritone',category:'Other',
+    risk:'High Risk',recommendation:'Needs Assessment',
+    verdict:'Deepfake detection capability is increasingly relevant as AI-generated media appears in evidence. Evidentiary reliability standards under Philippine rules must be formally assessed.',
+    description:'AI video and audio analysis platform including deepfake detection capabilities. Relevant to courts receiving AI-generated or AI-manipulated media as evidence.',
+    judiciaryUseCase:'Authentication of video and audio evidence, detection of AI-manipulated media submitted to courts, expert system support for digital forensics proceedings.',
+    provisions:['Part II.7 (Security & Robustness)','Part II.3 (Transparency)','Part II.4 (Accountability)','Part III.6.7 (Cooperation)'],
+    principles:[70,65,60,75,60,65,80,45],
+    phases:['Procurement Assessment','Expert System Integration'],
+    gaps:['Detection accuracy must be formally assessed against evidentiary reliability standards under Philippine rules of evidence','False negatives — undetected deepfakes admitted as evidence — carry serious and irreversible judicial risk','Methodological transparency is required for AI-assisted forensics to be admissible; black-box outputs are insufficient','A qualified human expert must retain full responsibility for any evidentiary conclusion — AI output is supporting, not determinative'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+  {
+    name:'COMPAS',developer:'Equivant (formerly Northpointe)',category:'Predictive AI',
+    risk:'Prohibited Use',recommendation:'Do Not Procure',
+    verdict:'Prohibited. Documented racial bias in U.S. deployment constitutes a direct violation of Principle 5. Framework explicitly prohibits AI output as the sole or primary basis of adjudicatory outcomes.',
+    description:'A recidivism risk-scoring algorithm used in some U.S. jurisdictions to predict likelihood of re-offending, historically used to inform bail and sentencing decisions. Assessed here as an archetype of prohibited judicial AI.',
+    judiciaryUseCase:'None. Assessed as a prohibited-use archetype to inform the AI Committee\'s risk classification standards.',
+    provisions:['Part II.1 (sole/primary basis prohibition)','Part II.5 (Fairness — primary violation)','Part II.4 (Accountability)','Part II.3 (Transparency)'],
+    principles:[10,15,10,20,5,30,25,50],
+    phases:['Risk Assessment (Negative Finding)'],
+    gaps:['ProPublica\'s 2016 analysis demonstrated racial bias at a rate twice as high for Black defendants — a direct violation of Part II.5','Opaque algorithmic scoring with no meaningful explainability violates Part II.3\'s transparency mandate','Framework Part II.1 explicitly prohibits AI output as the sole, primary, or determinative basis of any adjudicatory outcome','No mechanism for human override was incorporated into the original system design','Not localised to Philippine demographics, criminal law, or sociocultural context in any version'],
+    source:'Editorial research',reviewed:'April 2026'
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let activeCat = 'all';
+let activeRisk = 'all';
+const LIVE_LIMIT = 10;
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function getFiltered() {
+  return ENTRIES.filter(e => {
+    const catMatch = activeCat === 'all' || e.category.toLowerCase().includes(activeCat.toLowerCase());
+    const riskMatch = activeRisk === 'all' || e.risk === activeRisk;
+    return catMatch && riskMatch;
+  }).slice(0, LIVE_LIMIT);
+}
+
+function recClass(rec) {
+  if (rec === 'Approve for Pilot') return 'rec-approve';
+  if (rec === 'Needs Assessment') return 'rec-assess';
+  if (rec === 'Restricted Use') return 'rec-restrict';
+  return 'rec-prohibit';
+}
+
+function scoreColor(s) {
+  return s >= 70 ? '#1a4a2e' : s >= 50 ? '#6b4a0a' : '#6b1a1a';
+}
+
+function renderEntries() {
+  const list = getFiltered();
+  const container = document.getElementById('entries-container');
+  container.innerHTML = '';
+
+  document.getElementById('showing-label').textContent = `Showing ${list.length} of ${ENTRIES.length}`;
+  document.getElementById('live-count').textContent = list.length;
+  document.getElementById('archive-count').textContent = Math.max(0, ENTRIES.length - LIVE_LIMIT);
+
+  if (list.length === 0) {
+    container.innerHTML = `<div style="padding:3rem 0;font-family:'Spectral',serif;font-style:italic;color:var(--ink-faint);font-size:0.9rem">No assessments match the current filters.</div>`;
+    return;
+  }
+
+  list.forEach((e, i) => {
+    const el = document.createElement('div');
+    el.className = 'entry';
+    el.setAttribute('role', 'listitem');
+    el.style.animationDelay = `${i * 0.05}s`;
+
+    const provs = e.provisions.map(p => `<span class="provision-tag">${p}</span>`).join('');
+    const gaps = e.gaps.map(g => `<li>${g}</li>`).join('');
+    const scores = e.principles.map((s, j) => `
+      <div class="p-row">
+        <span class="p-num">${j+1}</span>
+        <span class="p-name">${PN[j]}</span>
+        <div class="p-track"><div class="p-fill" style="width:${s}%;background:${scoreColor(s)}"></div></div>
+        <span class="p-val">${s}</span>
+      </div>`).join('');
+
+    el.innerHTML = `
+      <div class="entry-summary" onclick="toggleEntry(this)" role="button" tabindex="0" aria-expanded="false">
+        <div class="entry-index">0${i+1}</div>
+        <div class="entry-body">
+          <div class="entry-top">
+            <span class="entry-name">${e.name}</span>
+            <span class="entry-developer">${e.developer}</span>
+          </div>
+          <div class="entry-category">${e.category}</div>
+          <div class="entry-verdict">${e.verdict}</div>
+        </div>
+        <div class="entry-right">
+          <span class="rec-label ${recClass(e.recommendation)}">${e.recommendation}</span>
+          <span class="risk-tag">${e.risk}</span>
+          <span class="source-tag">Source: ${e.source}</span>
+        </div>
+        <svg class="expand-chevron" viewBox="0 0 14 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 1l6 6 6-6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="entry-detail" id="detail-${i}">
+        <div class="detail-cols">
+          <div>
+            <div class="detail-block">
+              <span class="detail-label">Description</span>
+              <div class="detail-value">${e.description}</div>
+            </div>
+            <div class="detail-block">
+              <span class="detail-label">Judiciary use case</span>
+              <div class="detail-value">${e.judiciaryUseCase}</div>
+            </div>
+            <div class="detail-block">
+              <span class="detail-label">Framework provisions</span>
+              <div class="provision-list">${provs}</div>
+            </div>
+            <div class="detail-block">
+              <span class="detail-label">Governance phases</span>
+              <div class="detail-value">${e.phases.join(' → ')}</div>
+            </div>
+          </div>
+          <div>
+            <div class="detail-block">
+              <span class="detail-label">Principle alignment scores</span>
+              <div class="principle-scores">${scores}</div>
+            </div>
+          </div>
+          <div class="detail-full">
+            <div class="detail-block">
+              <span class="detail-label">Compliance gaps & concerns</span>
+              <ul class="gap-list">${gaps}</ul>
+            </div>
+          </div>
+        </div>
+        <div class="reviewed-line">
+          <div class="reviewed-dot"></div>
+          <span class="reviewed-text">Assessed ${e.reviewed} · Human editorial review confirmed</span>
+          <span class="source-provenance">Source: ${e.source}</span>
+        </div>
+      </div>`;
+
+    container.appendChild(el);
+  });
+}
+
+function toggleEntry(summary) {
+  const detail = summary.nextElementSibling;
+  const chevron = summary.querySelector('.expand-chevron');
+  const isOpen = detail.classList.toggle('open');
+  chevron.classList.toggle('open', isOpen);
+  summary.setAttribute('aria-expanded', isOpen);
+}
+
+// ── FILTERS ───────────────────────────────────────────────────────────────────
+function filterCat(cat, btn) {
+  activeCat = cat;
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEntries();
+}
+
+function filterRisk(val) {
+  activeRisk = val;
+  renderEntries();
+}
+
+// ── DATE ──────────────────────────────────────────────────────────────────────
+function setDate() {
+  const d = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('masthead-date').textContent = `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// ── SUBMISSION ────────────────────────────────────────────────────────────────
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycby9nKTSjE4Cv4G9y5Fv1KjO9dS3heFqfys6YEdt9MIbr2YyUR38UpR95Z4P6SHYJI7t/exec';
+
+async function submitForm() {
+  const name = document.getElementById('f-name').value.trim();
+  const developer = document.getElementById('f-developer').value.trim();
+  const category = document.getElementById('f-category').value;
+  const description = document.getElementById('f-description').value.trim();
+  const usecase = document.getElementById('f-usecase').value.trim();
+
+  if (!name || !developer || !category || !description || !usecase) {
+    setFormStatus('error', 'Please fill in all required fields.');
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+  setFormStatus('', '');
+
+  const principles = [...document.querySelectorAll('input[name="p"]:checked')]
+    .map(el => el.value).join(', ');
+
+  const payload = {
+    techName: name,
+    developer,
+    category,
+    url: document.getElementById('f-url').value.trim(),
+    description,
+    judiciaryUseCase: usecase,
+    reason: document.getElementById('f-reason').value,
+    concerns: document.getElementById('f-concerns').value.trim(),
+    principlesFlagged: principles,
+    sources: document.getElementById('f-sources').value.trim(),
+    submitterName: document.getElementById('f-subname').value.trim(),
+    submitterEmail: document.getElementById('f-email').value.trim(),
+    affiliation: document.getElementById('f-affiliation').value.trim(),
+  };
+
+  try {
+    await fetch(ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    // no-cors means we can't read the response — assume success if no network error
+    document.getElementById('submission-form').reset();
+    setFormStatus('ok', 'Submission received. Thank you — we will review it against A.M. No. 25-11-28-SC.');
+    btn.textContent = 'Submitted';
+  } catch(err) {
+    setFormStatus('error', 'Submission failed. Please try again or contact us directly.');
+    btn.disabled = false;
+    btn.textContent = 'Submit for review';
+  }
+}
+
+function setFormStatus(type, msg) {
+  const el = document.getElementById('form-status');
+  el.textContent = msg;
+  el.className = 'form-status' + (type ? ' visible' : '') + (type === 'error' ? ' error' : '');
+}
+// ── ANCHOR SCROLL OFFSET ─────────────────────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    const target = document.querySelector(this.getAttribute('href'));
+    if (!target) return;
+    e.preventDefault();
+    const mastheadH = document.querySelector('.masthead').offsetHeight;
+    const top = target.getBoundingClientRect().top + window.scrollY - mastheadH - 24;
+    window.scrollTo({ top, behavior: 'smooth' });
+  });
+});
+
+setDate();
+renderEntries();
+</script>
+</body>
+</html>
